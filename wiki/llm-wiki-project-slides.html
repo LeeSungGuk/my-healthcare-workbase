@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM 전용 Wiki 구축 리포트 - 실버케어 프로젝트</title>
+  <style>
+    :root {
+      --ink: #17211f;
+      --muted: #61706c;
+      --paper: #fbfaf7;
+      --line: #d8ddd6;
+      --mint: #0f9f8f;
+      --mint-soft: #dff4ee;
+      --amber: #c27b24;
+      --amber-soft: #faecd7;
+      --coral: #d65745;
+      --coral-soft: #f8e1dc;
+      --violet: #6b58b8;
+      --violet-soft: #e9e5f7;
+      --forest: #2f6b4f;
+      --forest-soft: #e2efe6;
+      --charcoal: #26302d;
+      --shadow: 0 18px 55px rgba(38, 48, 45, 0.13);
+      --radius: 8px;
+      --title: "Poppins", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      --body: "Lato", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--body);
+      background:
+        linear-gradient(90deg, rgba(15, 159, 143, 0.05), transparent 32%),
+        linear-gradient(180deg, #fffdfa, var(--paper));
+    }
+
+    .deck {
+      width: 100%;
+    }
+
+    .slide {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(216, 221, 214, 0.7);
+    }
+
+    .canvas {
+      width: min(1180px, calc(100vw - 60px));
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 60px);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(216, 221, 214, 0.9);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: clamp(26px, 4vw, 58px);
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+
+    .canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(15, 159, 143, 0.08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(15, 159, 143, 0.05) 1px, transparent 1px);
+      background-size: 54px 54px;
+      pointer-events: none;
+      opacity: 0.38;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      min-height: 0;
+    }
+
+    .eyebrow {
+      color: var(--mint);
+      font-size: clamp(12px, 1.5vw, 16px);
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1,
+    h2 {
+      font-family: var(--title);
+      letter-spacing: 0;
+      margin: 0;
+      line-height: 1.12;
+      color: var(--charcoal);
+    }
+
+    h1 {
+      font-size: clamp(34px, 6vw, 72px);
+      max-width: 850px;
+    }
+
+    h2 {
+      font-size: clamp(26px, 4.4vw, 50px);
+      max-width: 920px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: clamp(15px, 1.65vw, 21px);
+    }
+
+    .lead {
+      margin-top: 24px;
+      max-width: 810px;
+      color: #41504c;
+      font-size: clamp(17px, 2.1vw, 25px);
+      line-height: 1.48;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: #7a8783;
+      font-size: 13px;
+      padding-top: 18px;
+    }
+
+    .footer .bar {
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .title-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(24px, 5vw, 72px);
+      align-items: center;
+      height: 100%;
+    }
+
+    .hero-map {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 12px;
+      min-height: 420px;
+    }
+
+    .node {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .node strong {
+      color: var(--charcoal);
+      font-family: var(--title);
+      font-size: clamp(15px, 1.45vw, 18px);
+      line-height: 1.25;
+    }
+
+    .node span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      margin-top: 8px;
+    }
+
+    .node.hot {
+      background: var(--mint-soft);
+      border-color: rgba(15, 159, 143, 0.5);
+    }
+
+    .node.amber {
+      background: var(--amber-soft);
+      border-color: rgba(194, 123, 36, 0.45);
+    }
+
+    .node.violet {
+      background: var(--violet-soft);
+      border-color: rgba(107, 88, 184, 0.38);
+    }
+
+    .node.coral {
+      background: var(--coral-soft);
+      border-color: rgba(214, 87, 69, 0.42);
+    }
+
+    .node.forest {
+      background: var(--forest-soft);
+      border-color: rgba(47, 107, 79, 0.4);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 34px;
+    }
+
+    .kpi {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+    }
+
+    .kpi .num {
+      font-family: var(--title);
+      font-size: clamp(30px, 4vw, 54px);
+      font-weight: 800;
+      color: var(--mint);
+      line-height: 1;
+    }
+
+    .kpi .label {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: clamp(13px, 1.4vw, 16px);
+      line-height: 1.35;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 36px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .layer {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.86);
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .layer .tag {
+      font-family: var(--title);
+      font-weight: 800;
+      color: var(--charcoal);
+      font-size: 15px;
+    }
+
+    .layer .desc {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .layer.raw {
+      background: var(--amber-soft);
+    }
+
+    .layer.wiki {
+      background: var(--mint-soft);
+    }
+
+    .layer.schema {
+      background: var(--violet-soft);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .step {
+      min-height: 154px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.84);
+      position: relative;
+    }
+
+    .step::after {
+      content: "";
+      position: absolute;
+      right: -9px;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-top: 2px solid rgba(15, 159, 143, 0.65);
+      border-right: 2px solid rgba(15, 159, 143, 0.65);
+      transform: translateY(-50%) rotate(45deg);
+      background: transparent;
+      z-index: 3;
+    }
+
+    .step:last-child::after {
+      display: none;
+    }
+
+    .step .no {
+      color: var(--mint);
+      font-weight: 900;
+      font-family: var(--title);
+      font-size: 14px;
+    }
+
+    .step strong {
+      display: block;
+      margin-top: 12px;
+      font-family: var(--title);
+      font-size: clamp(16px, 1.6vw, 21px);
+      color: var(--charcoal);
+      line-height: 1.25;
+    }
+
+    .step span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 30px;
+    }
+
+    .card {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.86);
+      padding: 22px;
+      min-height: 182px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-family: var(--title);
+      font-size: clamp(17px, 1.8vw, 23px);
+      color: var(--charcoal);
+      line-height: 1.25;
+    }
+
+    .card p {
+      margin-top: 12px;
+      font-size: clamp(13px, 1.35vw, 16px);
+      line-height: 1.48;
+    }
+
+    .card .mini {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--mint);
+      font-weight: 800;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .matrix-card {
+      min-height: 230px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.86);
+    }
+
+    .matrix-card h3 {
+      margin: 0;
+      font-family: var(--title);
+      font-size: clamp(16px, 1.7vw, 22px);
+      line-height: 1.2;
+    }
+
+    .matrix-card ul,
+    .bullet-list {
+      margin: 14px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: clamp(13px, 1.25vw, 16px);
+    }
+
+    .matrix-card li + li,
+    .bullet-list li + li {
+      margin-top: 8px;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 34px;
+      align-items: stretch;
+    }
+
+    .time-item {
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      min-height: 158px;
+    }
+
+    .time-item strong {
+      display: block;
+      font-family: var(--title);
+      color: var(--charcoal);
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .time-item span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .split-stat {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-top: 32px;
+    }
+
+    .big-stat {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      padding: 28px;
+      background: var(--mint-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .big-stat .num {
+      font-family: var(--title);
+      font-size: clamp(54px, 7vw, 90px);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--mint);
+    }
+
+    .big-stat p {
+      margin-top: 16px;
+      color: #34514c;
+    }
+
+    .mini-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mini-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 14px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+      align-items: start;
+    }
+
+    .mini-row strong {
+      color: var(--charcoal);
+      font-family: var(--title);
+      font-size: 15px;
+    }
+
+    .mini-row span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .warning {
+      border-left: 5px solid var(--coral);
+      background: var(--coral-soft);
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      margin-top: 26px;
+    }
+
+    .warning strong {
+      color: #8d372c;
+      font-family: var(--title);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .warning p {
+      color: #6b4944;
+      font-size: clamp(14px, 1.45vw, 17px);
+    }
+
+    .nav {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: grid;
+      gap: 9px;
+      z-index: 30;
+    }
+
+    .nav a {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(23, 33, 31, 0.42);
+      background: rgba(255, 255, 255, 0.65);
+      display: block;
+    }
+
+    .nav a:hover,
+    .nav a:focus {
+      background: var(--mint);
+      outline: none;
+    }
+
+    .hint {
+      position: fixed;
+      left: 18px;
+      bottom: 14px;
+      color: #7a8783;
+      font-size: 12px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(216, 221, 214, 0.7);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+
+    code {
+      font-family: "SFMono-Regular", "Menlo", "Consolas", monospace;
+      font-size: 0.92em;
+      color: #23453f;
+      background: rgba(15, 159, 143, 0.1);
+      padding: 0.1em 0.35em;
+      border-radius: 5px;
+    }
+
+    a {
+      color: var(--mint);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 920px) {
+      .slide {
+        padding: 16px;
+        min-height: auto;
+      }
+
+      .canvas {
+        width: 100%;
+        min-height: 100vh;
+        aspect-ratio: auto;
+        max-height: none;
+      }
+
+      .title-grid,
+      .two-col,
+      .split-stat {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-map,
+      .kpis,
+      .grid-3,
+      .matrix,
+      .timeline,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .step::after {
+        display: none;
+      }
+
+      .nav,
+      .hint {
+        display: none;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .slide {
+        min-height: auto;
+        break-after: page;
+        padding: 0;
+      }
+
+      .canvas {
+        width: 100vw;
+        height: 100vh;
+        max-height: none;
+        border: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      .nav,
+      .hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="슬라이드 이동">
+    <a href="#s1" aria-label="1번 슬라이드"></a>
+    <a href="#s2" aria-label="2번 슬라이드"></a>
+    <a href="#s3" aria-label="3번 슬라이드"></a>
+    <a href="#s4" aria-label="4번 슬라이드"></a>
+    <a href="#s5" aria-label="5번 슬라이드"></a>
+    <a href="#s6" aria-label="6번 슬라이드"></a>
+    <a href="#s7" aria-label="7번 슬라이드"></a>
+    <a href="#s8" aria-label="8번 슬라이드"></a>
+    <a href="#s9" aria-label="9번 슬라이드"></a>
+    <a href="#s10" aria-label="10번 슬라이드"></a>
+  </nav>
+  <div class="hint">키보드 방향키로 이동</div>
+
+  <main class="deck">
+    <section class="slide" id="s1">
+      <div class="canvas">
+        <div class="content title-grid">
+          <div>
+            <div class="eyebrow">LLM Wiki Build Report</div>
+            <h1>실버케어 프로젝트 지식베이스 구축 리포트</h1>
+            <p class="lead">raw 자료를 단순 보관하지 않고, LLM이 계속 읽고 갱신할 수 있는 구조화된 wiki 계층으로 컴파일했습니다.</p>
+          </div>
+          <div class="hero-map" aria-label="위키 구조 시각화">
+            <div class="node amber"><strong>Raw</strong><span>Markdown 원천 18개</span></div>
+            <div class="node"><strong>Source</strong><span>출처별 요약</span></div>
+            <div class="node forest"><strong>Entity</strong><span>페르소나와 기업</span></div>
+            <div class="node"><strong>Method</strong><span>KSF와 문제정의</span></div>
+            <div class="node hot"><strong>Synthesis</strong><span>전략 브리프</span></div>
+            <div class="node violet"><strong>Concept</strong><span>반복 개념 통합</span></div>
+            <div class="node coral"><strong>Risk</strong><span>열린 질문</span></div>
+            <div class="node"><strong>Index</strong><span>탐색 카탈로그</span></div>
+            <div class="node amber"><strong>Log</strong><span>변경 이력</span></div>
+          </div>
+        </div>
+        <div class="footer"><span>my-healthcare-workbase</span><span class="bar"></span><span>2026-04-21</span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s2">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">Why</div>
+          <h2>목표는 RAG용 파일 묶음이 아니라, 누적되는 사고 도구였습니다</h2>
+          <p class="lead">질문할 때마다 원천 문서를 다시 조각내는 방식이 아니라, 핵심 주장·개체·개념·모순을 미리 정리해 둔 LLM 전용 중간 계층을 만들었습니다.</p>
+          <div class="grid-3">
+            <article class="card">
+              <h3>반복 탐색 비용 감소</h3>
+              <p>시장, 고객, MVP, SRS 질문이 들어올 때 매번 18개 원천을 처음부터 훑지 않도록 핵심 지식을 컴파일했습니다.</p>
+              <div class="mini">Query-ready</div>
+            </article>
+            <article class="card">
+              <h3>종합 판단 보존</h3>
+              <p>포터 분석, JTBD, AOS, Value Proposition, SRS를 서로 링크해 단일 출처 요약을 넘어선 전략 지도를 만들었습니다.</p>
+              <div class="mini">Compounding synthesis</div>
+            </article>
+            <article class="card">
+              <h3>리스크 명시</h3>
+              <p>가상 인터뷰, 미래 날짜, 정책·기술 검증 필요사항을 별도 페이지에 남겨 판단의 전제를 흐리지 않게 했습니다.</p>
+              <div class="mini">Assumption control</div>
+            </article>
+          </div>
+        </div>
+        <div class="footer"><span>설계 기준</span><span class="bar"></span><span><code>llm-wiki.md</code></span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s3">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">Materials</div>
+          <h2>재료: 실버케어 사업·제품·개발 문서 18개</h2>
+          <div class="kpis">
+            <div class="kpi"><div class="num">18</div><div class="label">Markdown 원천 자료</div></div>
+            <div class="kpi"><div class="num">2</div><div class="label">요청에 따라 제외한 PDF</div></div>
+            <div class="kpi"><div class="num">4</div><div class="label">핵심 문서군: 시장, 고객, 전략, SRS</div></div>
+            <div class="kpi"><div class="num">52</div><div class="label">최종 wiki 파일</div></div>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <h3>시장·경쟁</h3>
+              <p>Five Forces, 경쟁사 브리핑, 한국시니어연구소 가치사슬, TAM-SAM-SOM 리포트.</p>
+            </article>
+            <article class="card">
+              <h3>고객·제품</h3>
+              <p>페르소나 시각화, 고객 여정지도, AOS Matrix, JTBD 인터뷰, Value Proposition 초안과 통합본.</p>
+            </article>
+            <article class="card">
+              <h3>방법론·개발</h3>
+              <p>KSF 방법론, 문제정의 방법론, SRS v02 태스크 목록, 추가 GitHub Issue 5개.</p>
+            </article>
+          </div>
+        </div>
+        <div class="footer"><span>제외 파일</span><span class="bar"></span><span><code>Smart_Question_Protocol.pdf</code>, <code>Intuitive_KNN_Logic.pdf</code></span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s4">
+      <div class="canvas">
+        <div class="content two-col">
+          <div>
+            <div class="eyebrow">Architecture</div>
+            <h2>세 계층을 분리했습니다</h2>
+            <p class="lead">원천은 보존하고, wiki는 LLM이 유지보수하며, schema는 앞으로의 인제스트 규칙을 고정합니다.</p>
+          </div>
+          <div class="stack">
+            <div class="layer raw">
+              <div class="tag">Raw sources</div>
+              <div class="desc"><code>raw/assets</code>의 원천 자료. 이번 작업에서는 PDF를 제외하고 Markdown만 읽었습니다.</div>
+            </div>
+            <div class="layer wiki">
+              <div class="tag">Wiki</div>
+              <div class="desc"><code>sources</code>, <code>concepts</code>, <code>entities</code>, <code>methodologies</code>, <code>synthesis</code>로 지식을 재배치했습니다.</div>
+            </div>
+            <div class="layer schema">
+              <div class="tag">Schema</div>
+              <div class="desc">새 자료가 들어올 때 출처 페이지 생성, 관련 개념 갱신, index/log 업데이트를 반복하는 운영 규칙입니다.</div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>원칙</span><span class="bar"></span><span>원천 불변, wiki 누적, index 우선 탐색</span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s5">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">Method</div>
+          <h2>구축 방법: 출처 추출에서 전략 합성까지</h2>
+          <div class="flow">
+            <div class="step"><div class="no">01</div><strong>설계 문서 해석</strong><span><code>llm-wiki.md</code>의 지속 갱신형 wiki 패턴을 프로젝트에 맞게 구체화.</span></div>
+            <div class="step"><div class="no">02</div><strong>raw 자료 분류</strong><span>PDF 제외, Markdown 18개를 시장·고객·전략·SRS로 분류.</span></div>
+            <div class="step"><div class="no">03</div><strong>출처 페이지 작성</strong><span>원천 1개당 핵심 주장, 수치, 연결 개념, 시사점 추출.</span></div>
+            <div class="step"><div class="no">04</div><strong>통합 페이지 생성</strong><span>반복 개념과 고유 개체를 별도 페이지로 분리해 중복 제거.</span></div>
+            <div class="step"><div class="no">05</div><strong>검증과 로그</strong><span>index/log 갱신, 내부 링크 검사, PDF 제외 내역 기록.</span></div>
+          </div>
+        </div>
+        <div class="footer"><span>검증 결과</span><span class="bar"></span><span>내부 Markdown 링크 broken link 0개</span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s6">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">Output Structure</div>
+          <h2>결과물: 52개 파일로 구성된 탐색 가능한 지식베이스</h2>
+          <div class="matrix">
+            <div class="matrix-card" style="background: var(--amber-soft);">
+              <h3>Sources</h3>
+              <ul>
+                <li>원천별 요약 18개</li>
+                <li>핵심 주장과 수치 보존</li>
+                <li>관련 개념으로 링크</li>
+              </ul>
+            </div>
+            <div class="matrix-card" style="background: var(--mint-soft);">
+              <h3>Concepts</h3>
+              <ul>
+                <li>시장 구조</li>
+                <li>JTBD와 AOS</li>
+                <li>GTM, 운영 OS, SRS</li>
+              </ul>
+            </div>
+            <div class="matrix-card" style="background: var(--violet-soft);">
+              <h3>Entities</h3>
+              <ul>
+                <li>페르소나 6개</li>
+                <li>경쟁사 6개</li>
+                <li>공공 정책 레일</li>
+              </ul>
+            </div>
+            <div class="matrix-card" style="background: var(--coral-soft);">
+              <h3>Synthesis</h3>
+              <ul>
+                <li>전략 브리프</li>
+                <li>증거 지도</li>
+                <li>열린 질문과 모순</li>
+              </ul>
+            </div>
+          </div>
+          <div class="warning">
+            <strong>핵심 설계 선택</strong>
+            <p><code>index.md</code>를 LLM의 첫 탐색 지점으로 만들고, 답변 품질을 좌우하는 판단은 <code>synthesis</code>에 보존했습니다.</p>
+          </div>
+        </div>
+        <div class="footer"><span>주요 파일</span><span class="bar"></span><span><code>wiki/index.md</code>, <code>wiki/overview.md</code>, <code>wiki/schema.md</code></span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s7">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">Knowledge Map</div>
+          <h2>구성 내용: 프로젝트 판단을 12개 핵심 개념으로 압축</h2>
+          <div class="grid-3">
+            <article class="card"><h3>시장 구조</h3><p>성장성은 높지만 공공 payer, 공급 병목, 경쟁 과밀로 평균 수익성은 보수적으로 봅니다.</p></article>
+            <article class="card"><h3>TAM-SAM-SOM</h3><p>TAM 1,051.4만 명, SAM 808.5만 명, SOM 독거 돌봄공백 43.7만 가구로 정리했습니다.</p></article>
+            <article class="card"><h3>JTBD</h3><p>사용자, 보호자, 기관, 공공 담당자의 Job과 전환 트리거를 분리했습니다.</p></article>
+            <article class="card"><h3>AOS</h3><p>중요도와 현재 만족도 차이로 MVP 우선순위를 산출했습니다.</p></article>
+            <article class="card"><h3>Zero-Interaction</h3><p>버튼, 충전, 카메라 없이 감지하는 설계를 제품 원칙으로 고정했습니다.</p></article>
+            <article class="card"><h3>SRS Architecture</h3><p>데이터 계약, API 계약, 보안, Phase A/B 구현 구조를 개발 지식으로 분리했습니다.</p></article>
+          </div>
+        </div>
+        <div class="footer"><span>Concept layer</span><span class="bar"></span><span>중복 요약이 아니라 재사용 가능한 판단 단위</span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s8">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">Core Synthesis</div>
+          <h2>최종 전략 결론도 wiki에 보존했습니다</h2>
+          <div class="split-stat">
+            <div class="big-stat">
+              <div class="num">1</div>
+              <p>초기 제품은 넓은 시니어 슈퍼앱이 아니라, 독거 고령자의 낙상·무응답 위험을 줄이는 좁은 안전 wedge로 시작합니다.</p>
+            </div>
+            <div class="mini-list">
+              <div class="mini-row"><strong>제품</strong><span>Radar 감지, 안심 신호등, 응급 Push, 기관 알림톡, KPI 보고서.</span></div>
+              <div class="mini-row"><strong>고객</strong><span>고령자, 원거리 보호자, 요양기관 원장, 공공 주무관을 분리.</span></div>
+              <div class="mini-row"><strong>GTM</strong><span>Q4 운영효율·공공안전 채널과 Q3 가정 안전층을 우선.</span></div>
+              <div class="mini-row"><strong>보류</strong><span>AI 인지훈련, 사용자가 직접 조작하는 복약 체크, 복잡한 건강 리포트.</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="footer"><span>대표 페이지</span><span class="bar"></span><span><code>synthesis/strategy-brief.md</code></span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s9">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">How To Use</div>
+          <h2>이제 LLM은 index에서 출발해 필요한 깊이만 읽으면 됩니다</h2>
+          <div class="timeline">
+            <div class="time-item"><strong>질문 수신</strong><span>시장, 고객, MVP, 개발 태스크 중 질문 유형을 판별.</span></div>
+            <div class="time-item"><strong>Index 확인</strong><span><code>wiki/index.md</code>에서 관련 페이지 후보를 찾음.</span></div>
+            <div class="time-item"><strong>개념 읽기</strong><span>반복 개념은 <code>concepts</code>에서 통합본을 먼저 확인.</span></div>
+            <div class="time-item"><strong>근거 추적</strong><span>필요하면 <code>sources</code>로 내려가 원천별 요약 확인.</span></div>
+            <div class="time-item"><strong>종합 답변</strong><span><code>synthesis</code>의 전략 판단과 리스크를 함께 반영.</span></div>
+            <div class="time-item"><strong>새 발견 저장</strong><span>유의미한 새 답변은 wiki 페이지로 다시 파일링.</span></div>
+          </div>
+          <div class="warning">
+            <strong>운영 원칙</strong>
+            <p>원천 자료는 바꾸지 않고, wiki 계층만 갱신합니다. 새 자료가 들어오면 출처 페이지를 만들고, 관련 개념·개체·종합 페이지를 같이 업데이트합니다.</p>
+          </div>
+        </div>
+        <div class="footer"><span>LLM workflow</span><span class="bar"></span><span>index first, source traceable, synthesis reusable</span></div>
+      </div>
+    </section>
+
+    <section class="slide" id="s10">
+      <div class="canvas">
+        <div class="content">
+          <div class="eyebrow">Next</div>
+          <h2>남은 일은 지식베이스를 실제 검증 루프로 연결하는 것입니다</h2>
+          <div class="grid-3">
+            <article class="card">
+              <h3>자료 신뢰도 보강</h3>
+              <p>가상 인터뷰와 미래 날짜가 포함된 문서는 가설로 유지하고, 실제 고객 인터뷰와 최신 공공 통계로 갱신해야 합니다.</p>
+            </article>
+            <article class="card">
+              <h3>제품 검증 연결</h3>
+              <p>Radar 감지 정확도, 오경보율, 보호자 결제 의사, 기관 도입 비용 수용성을 PoC 지표로 연결해야 합니다.</p>
+            </article>
+            <article class="card">
+              <h3>개발 실행 연결</h3>
+              <p>SRS wiki를 기반으로 데이터 계약, API 계약, 보안·감사 로그부터 구현 태스크를 쪼개면 에이전트 작업 단위가 명확해집니다.</p>
+            </article>
+          </div>
+          <p class="lead">현재 wiki의 가치는 “문서가 많다”가 아니라, 다음 질문과 다음 구현을 더 정확하게 시작할 수 있다는 데 있습니다.</p>
+        </div>
+        <div class="footer"><span>최종 산출물</span><span class="bar"></span><span><code>wiki</code> 디렉터리 전체</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    function currentIndex() {
+      const center = window.scrollY + window.innerHeight / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      slides.forEach((slide, index) => {
+        const rectTop = slide.offsetTop;
+        const dist = Math.abs(rectTop + slide.offsetHeight / 2 - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = index;
+        }
+      });
+      return best;
+    }
+    function go(delta) {
+      const next = Math.max(0, Math.min(slides.length - 1, currentIndex() + delta));
+      slides[next].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    window.addEventListener("keydown", (event) => {
+      if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(event.key)) {
+        event.preventDefault();
+        go(1);
+      }
+      if (["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        go(-1);
+      }
+      if (event.key === "Home") {
+        event.preventDefault();
+        slides[0].scrollIntoView({ behavior: "smooth" });
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        slides[slides.length - 1].scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  </script>
+</body>
+</html>
