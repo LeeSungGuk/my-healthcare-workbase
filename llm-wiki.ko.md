@@ -1,75 +1,75 @@
-# LLM Wiki
+# LLM 위키
 
-A pattern for building personal knowledge bases using LLMs.
+LLM을 활용해 개인 지식 저장소를 만드는 패턴입니다.
 
-This is an idea file, it is designed to be copy pasted to your own LLM Agent (e.g. OpenAI Codex, Claude Code, OpenCode / Pi, or etc.). Its goal is to communicate the high level idea, but your agent will build out the specifics in collaboration with you.
+이 문서는 아이디어 파일입니다. 여러분이 사용하는 LLM 에이전트(예: OpenAI Codex, Claude Code, OpenCode / Pi 등)에 복사해서 붙여넣기 위해 만들어졌습니다. 핵심 아이디어를 전달하는 것이 목적이며, 구체적인 구현은 여러분의 에이전트와 함께 협력하여 만들어 나가면 됩니다.
 
-## The core idea
+## 핵심 아이디어
 
-Most people's experience with LLMs and documents looks like RAG: you upload a collection of files, the LLM retrieves relevant chunks at query time, and generates an answer. This works, but the LLM is rediscovering knowledge from scratch on every question. There's no accumulation. Ask a subtle question that requires synthesizing five documents, and the LLM has to find and piece together the relevant fragments every time. Nothing is built up. NotebookLM, ChatGPT file uploads, and most RAG systems work this way.
+대부분의 사람들이 LLM과 문서를 다루는 방식은 RAG(검색 증강 생성)입니다. 파일들을 올리면, LLM이 질문할 때마다 관련된 조각들을 찾아서 답변을 만들어 줍니다. 이 방식은 작동하지만, **LLM이 매번 처음부터 지식을 다시 찾아야 합니다.** 축적되는 것이 없죠. 다섯 개의 문서를 종합해야 하는 미묘한 질문을 하면, LLM은 매번 관련 조각들을 찾아서 끼워 맞춰야 합니다. 쌓이는 것이 아무것도 없습니다. NotebookLM, ChatGPT 파일 업로드, 그리고 대부분의 RAG 시스템이 이런 방식으로 작동합니다.
 
-The idea here is different. Instead of just retrieving from raw documents at query time, the LLM **incrementally builds and maintains a persistent wiki** — a structured, interlinked collection of markdown files that sits between you and the raw sources. When you add a new source, the LLM doesn't just index it for later retrieval. It reads it, extracts the key information, and integrates it into the existing wiki — updating entity pages, revising topic summaries, noting where new data contradicts old claims, strengthening or challenging the evolving synthesis. The knowledge is compiled once and then *kept current*, not re-derived on every query.
+여기서 제안하는 아이디어는 다릅니다. 질문할 때마다 원본 문서에서 검색하는 대신, LLM이 **점진적으로 영구적인 위키를 만들고 유지관리합니다.** 이 위키는 여러분과 원본 자료 사이에 위치한, 구조화되고 서로 연결된 마크다운 파일 모음입니다. 새로운 자료를 추가하면 LLM은 단순히 나중에 검색할 수 있게 색인만 하는 게 아닙니다. 자료를 읽고, 핵심 정보를 추출하고, 기존 위키에 통합합니다 — 항목 페이지를 업데이트하고, 주제 요약을 수정하고, 새로운 데이터가 기존 주장과 모순되는 부분을 기록하고, 전체적인 종합을 강화하거나 도전합니다. 지식은 한 번 정리되고 그 이후로 **최신 상태가 유지되며**, 매번 질문할 때마다 다시 만들어지지 않습니다.
 
-This is the key difference: **the wiki is a persistent, compounding artifact.** The cross-references are already there. The contradictions have already been flagged. The synthesis already reflects everything you've read. The wiki keeps getting richer with every source you add and every question you ask.
+이것이 핵심적인 차이점입니다: **위키는 영구적이고 복리(복합적으로 성장)하는 산출물입니다.** 상호 참조는 이미 만들어져 있고, 모순점은 이미 표시되어 있고, 종합은 여러분이 읽은 모든 것을 이미 반영하고 있습니다. 자료를 추가하고 질문을 할 때마다 위키는 계속 풍부해집니다.
 
-You never (or rarely) write the wiki yourself — the LLM writes and maintains all of it. You're in charge of sourcing, exploration, and asking the right questions. The LLM does all the grunt work — the summarizing, cross-referencing, filing, and bookkeeping that makes a knowledge base actually useful over time. In practice, I have the LLM agent open on one side and Obsidian open on the other. The LLM makes edits based on our conversation, and I browse the results in real time — following links, checking the graph view, reading the updated pages. Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase.
+여러분이 직접 위키를 작성할 일은 거의(또는 전혀) 없습니다 — LLM이 모든 것을 작성하고 유지합니다. 여러분의 역할은 자료 수집, 탐색, 그리고 좋은 질문을 하는 것입니다. LLM은 시간이 지남에 따라 지식 저장소를 실제로 유용하게 만드는 모든 허드렛일 — 요약, 상호 참조, 정리, 기록 관리 — 을 담당합니다. 실제로 저는 LLM 에이전트를 한쪽에, Obsidian을 다른 한쪽에 열어놓고 사용합니다. LLM이 대화를 기반으로 편집하면, 저는 결과를 실시간으로 둘러봅니다 — 링크를 따라가고, 그래프 뷰를 확인하고, 업데이트된 페이지를 읽습니다. Obsidian은 개발 환경(IDE), LLM은 프로그래머, 위키는 코드베이스인 셈이죠.
 
-This can apply to a lot of different contexts. A few examples:
+이 패턴은 다양한 맥락에 적용할 수 있습니다. 몇 가지 예시:
 
-- **Personal**: tracking your own goals, health, psychology, self-improvement — filing journal entries, articles, podcast notes, and building up a structured picture of yourself over time.
-- **Research**: going deep on a topic over weeks or months — reading papers, articles, reports, and incrementally building a comprehensive wiki with an evolving thesis.
-- **Reading a book**: filing each chapter as you go, building out pages for characters, themes, plot threads, and how they connect. By the end you have a rich companion wiki. Think of fan wikis like [Tolkien Gateway](https://tolkiengateway.net/wiki/Main_Page) — thousands of interlinked pages covering characters, places, events, languages, built by a community of volunteers over years. You could build something like that personally as you read, with the LLM doing all the cross-referencing and maintenance.
-- **Business/team**: an internal wiki maintained by LLMs, fed by Slack threads, meeting transcripts, project documents, customer calls. Possibly with humans in the loop reviewing updates. The wiki stays current because the LLM does the maintenance that no one on the team wants to do.
-- **Competitive analysis, due diligence, trip planning, course notes, hobby deep-dives** — anything where you're accumulating knowledge over time and want it organized rather than scattered.
+- **개인**: 자신의 목표, 건강, 심리, 자기 개발 추적 — 일기, 기사, 팟캐스트 메모 등을 정리하고 시간이 지남에 따라 자신에 대한 체계적인 그림을 만들어 나가기.
+- **연구**: 몇 주 또는 몇 달에 걸쳐 하나의 주제를 깊이 파고들기 — 논문, 기사, 보고서를 읽으며 점진적으로 진화하는 논지와 함께 종합적인 위키 구축하기.
+- **독서**: 각 챕터를 읽으며 정리하고, 등장인물, 주제, 줄거리 흐름과 그들 간의 연결을 위한 페이지를 만들어 나가기. 읽기를 마칠 때쯤이면 풍부한 동반자 위키가 완성됩니다. [톨킨 게이트웨이](https://tolkiengateway.net/wiki/Main_Page)와 같은 팬 위키를 떠올려 보세요 — 등장인물, 장소, 사건, 언어를 다루는 수천 개의 상호 연결된 페이지가 수년에 걸쳐 자원봉사자 커뮤니티에 의해 만들어졌습니다. 이것을 LLM이 모든 상호 참조와 유지관리를 해주면서 개인적으로 만들 수 있습니다.
+- **비즈니스/팀**: LLM이 유지관리하는 사내 위키. Slack 대화, 회의 녹취록, 프로젝트 문서, 고객 통화 등을 입력으로 사용. 팀원이 업데이트를 검토하는 단계를 포함할 수도 있음. 팀에서 아무도 하고 싶어 하지 않는 유지관리 작업을 LLM이 처리하기 때문에 위키가 항상 최신 상태로 유지됩니다.
+- **경쟁사 분석, 실사, 여행 계획, 강의 노트, 취미 심층 탐구** — 시간이 지남에 따라 지식을 축적하고 흩어지지 않게 정리하고 싶은 모든 것에 적용 가능합니다.
 
-## Architecture
+## 구조 (아키텍처)
 
-There are three layers:
+세 가지 계층으로 구성됩니다:
 
-**Raw sources** — your curated collection of source documents. Articles, papers, images, data files. These are immutable — the LLM reads from them but never modifies them. This is your source of truth.
+**원본 자료 (Raw Sources)** — 직접 수집한 원본 문서 모음입니다. 기사, 논문, 이미지, 데이터 파일 등. 이것들은 변경 불가(불변)합니다 — LLM은 여기서 읽기만 하고 절대 수정하지 않습니다. 이것이 여러분의 진실의 원천(소스 오브 트루스)입니다.
 
-**The wiki** — a directory of LLM-generated markdown files. Summaries, entity pages, concept pages, comparisons, an overview, a synthesis. The LLM owns this layer entirely. It creates pages, updates them when new sources arrive, maintains cross-references, and keeps everything consistent. You read it; the LLM writes it.
+**위키** — LLM이 생성한 마크다운 파일들이 모여 있는 디렉토리입니다. 요약, 항목 페이지, 개념 페이지, 비교, 개요, 종합 등이 포함됩니다. LLM이 이 계층을 완전히 소유합니다. 페이지를 만들고, 새로운 자료가 도착하면 업데이트하고, 상호 참조를 유지하고, 모든 것을 일관되게 유지합니다. 여러분은 읽고, LLM이 씁니다.
 
-**The schema** — a document (e.g. CLAUDE.md for Claude Code or AGENTS.md for Codex) that tells the LLM how the wiki is structured, what the conventions are, and what workflows to follow when ingesting sources, answering questions, or maintaining the wiki. This is the key configuration file — it's what makes the LLM a disciplined wiki maintainer rather than a generic chatbot. You and the LLM co-evolve this over time as you figure out what works for your domain.
+**스키마 (설정 파일)** — LLM에게 위키의 구조, 규칙, 그리고 자료 수집·질문 응답·위키 유지관리 시 따라야 할 워크플로를 알려주는 문서입니다 (예: Claude Code의 CLAUDE.md 또는 Codex의 AGENTS.md). 이것이 핵심 설정 파일입니다 — LLM을 단순한 챗봇이 아닌 체계적인 위키 관리자로 만들어 주는 것이 바로 이 파일입니다. 어떤 방식이 여러분의 분야에 적합한지 파악해 나가면서 LLM과 함께 이 파일을 점진적으로 발전시킵니다.
 
-## Operations
+## 운영 방식
 
-**Ingest.** You drop a new source into the raw collection and tell the LLM to process it. An example flow: the LLM reads the source, discusses key takeaways with you, writes a summary page in the wiki, updates the index, updates relevant entity and concept pages across the wiki, and appends an entry to the log. A single source might touch 10-15 wiki pages. Personally I prefer to ingest sources one at a time and stay involved — I read the summaries, check the updates, and guide the LLM on what to emphasize. But you could also batch-ingest many sources at once with less supervision. It's up to you to develop the workflow that fits your style and document it in the schema for future sessions.
+**수집 (Ingest).** 새로운 자료를 원본 모음에 넣고 LLM에게 처리하라고 지시합니다. 예시 흐름: LLM이 자료를 읽고, 핵심 내용을 여러분과 논의하고, 위키에 요약 페이지를 작성하고, 목록(인덱스)을 업데이트하고, 위키 전체의 관련 항목 및 개념 페이지를 업데이트하고, 로그에 항목을 추가합니다. 하나의 자료가 10~15개의 위키 페이지에 영향을 줄 수 있습니다. 개인적으로 저는 자료를 하나씩 수집하면서 적극적으로 참여하는 것을 선호합니다 — 요약을 읽고, 업데이트를 확인하고, 무엇을 강조할지 LLM을 안내합니다. 하지만 여러 자료를 한꺼번에 감독 없이 일괄 처리할 수도 있습니다. 여러분의 스타일에 맞는 워크플로를 개발하고 향후 세션을 위해 스키마에 문서화하면 됩니다.
 
-**Query.** You ask questions against the wiki. The LLM searches for relevant pages, reads them, and synthesizes an answer with citations. Answers can take different forms depending on the question — a markdown page, a comparison table, a slide deck (Marp), a chart (matplotlib), a canvas. The important insight: **good answers can be filed back into the wiki as new pages.** A comparison you asked for, an analysis, a connection you discovered — these are valuable and shouldn't disappear into chat history. This way your explorations compound in the knowledge base just like ingested sources do.
+**질의 (Query).** 위키를 대상으로 질문합니다. LLM이 관련 페이지를 검색하고 읽은 후 출처를 포함한 답변을 종합합니다. 질문에 따라 답변은 다양한 형태가 될 수 있습니다 — 마크다운 페이지, 비교 표, 슬라이드 덱(Marp), 차트(matplotlib), 캔버스 등. 중요한 통찰: **좋은 답변은 새로운 페이지로 위키에 다시 저장할 수 있습니다.** 여러분이 요청한 비교, 분석, 발견한 연결 — 이것들은 가치 있는 것이므로 채팅 기록 속에 사라지면 안 됩니다. 이렇게 하면 여러분의 탐색도 수집한 자료와 마찬가지로 지식 저장소에 축적됩니다.
 
-**Lint.** Periodically, ask the LLM to health-check the wiki. Look for: contradictions between pages, stale claims that newer sources have superseded, orphan pages with no inbound links, important concepts mentioned but lacking their own page, missing cross-references, data gaps that could be filled with a web search. The LLM is good at suggesting new questions to investigate and new sources to look for. This keeps the wiki healthy as it grows.
+**점검 (Lint).** 주기적으로 LLM에게 위키 상태를 점검하도록 요청합니다. 확인할 항목: 페이지 간 모순, 새로운 자료로 대체된 오래된 주장, 들어오는 링크가 없는 고아 페이지, 언급되었지만 자체 페이지가 없는 중요한 개념, 누락된 상호 참조, 웹 검색으로 채울 수 있는 데이터 공백. LLM은 조사할 새로운 질문과 찾아볼 새로운 자료를 제안하는 데 뛰어납니다. 이렇게 하면 위키가 성장하면서도 건강한 상태를 유지합니다.
 
-## Indexing and logging
+## 목록(인덱스)과 로그
 
-Two special files help the LLM (and you) navigate the wiki as it grows. They serve different purposes:
+위키가 커지면서 LLM(과 여러분)이 위키를 탐색하는 데 도움이 되는 두 개의 특별한 파일이 있습니다. 각각 다른 목적을 가지고 있습니다:
 
-**index.md** is content-oriented. It's a catalog of everything in the wiki — each page listed with a link, a one-line summary, and optionally metadata like date or source count. Organized by category (entities, concepts, sources, etc.). The LLM updates it on every ingest. When answering a query, the LLM reads the index first to find relevant pages, then drills into them. This works surprisingly well at moderate scale (~100 sources, ~hundreds of pages) and avoids the need for embedding-based RAG infrastructure.
+**index.md** 는 내용 중심입니다. 위키에 있는 모든 것의 카탈로그입니다 — 각 페이지가 링크, 한 줄 요약, 그리고 선택적으로 날짜나 출처 수 같은 메타데이터와 함께 나열됩니다. 카테고리별로 정리됩니다 (항목, 개념, 출처 등). LLM은 자료를 수집할 때마다 이 파일을 업데이트합니다. 질문에 답할 때 LLM은 먼저 인덱스를 읽어 관련 페이지를 찾은 다음 해당 페이지를 자세히 살펴봅니다. 이 방식은 중간 규모(~100개 자료, ~수백 개 페이지)에서 놀라울 정도로 잘 작동하며, 임베딩 기반 RAG 인프라를 구축할 필요가 없습니다.
 
-**log.md** is chronological. It's an append-only record of what happened and when — ingests, queries, lint passes. A useful tip: if each entry starts with a consistent prefix (e.g. `## [2026-04-02] ingest | Article Title`), the log becomes parseable with simple unix tools — `grep "^## \[" log.md | tail -5` gives you the last 5 entries. The log gives you a timeline of the wiki's evolution and helps the LLM understand what's been done recently.
+**log.md** 는 시간순 기록입니다. 언제 무엇이 일어났는지를 기록하는 추가 전용 기록 — 수집, 질의, 점검 등. 유용한 팁: 각 항목이 일관된 접두어로 시작하면 (예: `## [2026-04-02] ingest | 기사 제목`), 간단한 유닉스 도구로 로그를 파싱할 수 있습니다 — `grep "^## \[" log.md | tail -5`로 마지막 5개 항목을 확인할 수 있습니다. 로그는 위키의 변천 과정을 시간순으로 보여주며, LLM이 최근에 어떤 작업이 수행되었는지 이해하는 데 도움을 줍니다.
 
-## Optional: CLI tools
+## 선택 사항: CLI 도구
 
-At some point you may want to build small tools that help the LLM operate on the wiki more efficiently. A search engine over the wiki pages is the most obvious one — at small scale the index file is enough, but as the wiki grows you want proper search. [qmd](https://github.com/tobi/qmd) is a good option: it's a local search engine for markdown files with hybrid BM25/vector search and LLM re-ranking, all on-device. It has both a CLI (so the LLM can shell out to it) and an MCP server (so the LLM can use it as a native tool). You could also build something simpler yourself — the LLM can help you vibe-code a naive search script as the need arises.
+어느 시점이 되면 LLM이 위키를 더 효율적으로 운영할 수 있도록 작은 도구들을 만들고 싶어질 수 있습니다. 위키 페이지에 대한 검색 엔진이 가장 당연한 예입니다 — 소규모에서는 인덱스 파일로 충분하지만, 위키가 커지면 제대로 된 검색이 필요합니다. [qmd](https://github.com/tobi/qmd)가 좋은 선택입니다: 하이브리드 BM25/벡터 검색과 LLM 재순위 매기기를 지원하는 마크다운 파일용 로컬 검색 엔진으로, 모두 기기 내에서 작동합니다. CLI(LLM이 셸 명령으로 호출 가능)와 MCP 서버(LLM이 네이티브 도구로 사용 가능)를 모두 지원합니다. 더 간단한 것을 직접 만들 수도 있습니다 — 필요에 따라 LLM이 간단한 검색 스크립트를 만드는 것을 도와줄 수 있습니다.
 
-## Tips and tricks
+## 팁과 요령
 
-- **Obsidian Web Clipper** is a browser extension that converts web articles to markdown. Very useful for quickly getting sources into your raw collection.
-- **Download images locally.** In Obsidian Settings → Files and links, set "Attachment folder path" to a fixed directory (e.g. `raw/assets/`). Then in Settings → Hotkeys, search for "Download" to find "Download attachments for current file" and bind it to a hotkey (e.g. Ctrl+Shift+D). After clipping an article, hit the hotkey and all images get downloaded to local disk. This is optional but useful — it lets the LLM view and reference images directly instead of relying on URLs that may break. Note that LLMs can't natively read markdown with inline images in one pass — the workaround is to have the LLM read the text first, then view some or all of the referenced images separately to gain additional context. It's a bit clunky but works well enough.
-- **Obsidian's graph view** is the best way to see the shape of your wiki — what's connected to what, which pages are hubs, which are orphans.
-- **Marp** is a markdown-based slide deck format. Obsidian has a plugin for it. Useful for generating presentations directly from wiki content.
-- **Dataview** is an Obsidian plugin that runs queries over page frontmatter. If your LLM adds YAML frontmatter to wiki pages (tags, dates, source counts), Dataview can generate dynamic tables and lists.
-- The wiki is just a git repo of markdown files. You get version history, branching, and collaboration for free.
+- **Obsidian Web Clipper**는 웹 기사를 마크다운으로 변환해주는 브라우저 확장 프로그램입니다. 원본 자료 모음에 빠르게 자료를 추가하는 데 매우 유용합니다.
+- **이미지를 로컬에 다운로드하세요.** Obsidian 설정 → 파일 및 링크에서 "첨부 파일 폴더 경로"를 고정 디렉토리(예: `raw/assets/`)로 설정하세요. 그리고 설정 → 단축키에서 "Download"를 검색하여 "현재 파일의 첨부 파일 다운로드"를 찾아 단축키(예: Ctrl+Shift+D)를 지정하세요. 기사를 클리핑한 후 단축키를 누르면 모든 이미지가 로컬 디스크에 다운로드됩니다. 이 설정은 선택 사항이지만 유용합니다 — LLM이 깨질 수 있는 URL에 의존하지 않고 이미지를 직접 보고 참조할 수 있게 해줍니다. 참고로 LLM은 인라인 이미지가 있는 마크다운을 한 번에 읽을 수 없습니다 — 해결 방법은 LLM이 먼저 텍스트를 읽은 다음, 참조된 이미지를 일부 또는 전부 별도로 보면서 추가 맥락을 얻는 것입니다. 약간 번거롭지만 충분히 잘 작동합니다.
+- **Obsidian의 그래프 뷰**는 위키의 전체 구조를 파악하는 최고의 방법입니다 — 무엇이 무엇과 연결되어 있는지, 어떤 페이지가 중심 허브인지, 어떤 페이지가 고아인지를 한눈에 볼 수 있습니다.
+- **Marp**는 마크다운 기반 슬라이드 덱 형식입니다. Obsidian에 플러그인이 있습니다. 위키 내용에서 바로 프레젠테이션을 만드는 데 유용합니다.
+- **Dataview**는 페이지 프런트매터(페이지 상단의 메타데이터)에 대해 쿼리를 실행하는 Obsidian 플러그인입니다. LLM이 위키 페이지에 YAML 프런트매터(태그, 날짜, 출처 수 등)를 추가하면, Dataview가 동적 표와 목록을 생성할 수 있습니다.
+- 위키는 그냥 마크다운 파일들의 Git 저장소입니다. 버전 기록, 브랜치, 협업 기능을 무료로 사용할 수 있습니다.
 
-## Why this works
+## 이 방식이 효과적인 이유
 
-The tedious part of maintaining a knowledge base is not the reading or the thinking — it's the bookkeeping. Updating cross-references, keeping summaries current, noting when new data contradicts old claims, maintaining consistency across dozens of pages. Humans abandon wikis because the maintenance burden grows faster than the value. LLMs don't get bored, don't forget to update a cross-reference, and can touch 15 files in one pass. The wiki stays maintained because the cost of maintenance is near zero.
+지식 저장소를 유지관리하는 데 있어 힘든 부분은 읽기나 사고가 아닙니다 — **기록 관리**입니다. 상호 참조 업데이트, 요약을 최신 상태로 유지하기, 새로운 데이터가 기존 주장과 모순될 때 기록하기, 수십 개의 페이지에 걸쳐 일관성 유지하기. 사람은 유지관리 부담이 가치보다 빠르게 증가하기 때문에 위키를 포기합니다. LLM은 지루해하지 않고, 상호 참조 업데이트를 잊지 않으며, 한 번에 15개 파일을 수정할 수 있습니다. 유지관리 비용이 거의 0에 가깝기 때문에 위키가 잘 유지됩니다.
 
-The human's job is to curate sources, direct the analysis, ask good questions, and think about what it all means. The LLM's job is everything else.
+사람의 역할은 자료를 큐레이션하고, 분석 방향을 정하고, 좋은 질문을 하고, 그 모든 것이 무엇을 의미하는지 생각하는 것입니다. LLM의 역할은 그 외 나머지 전부입니다.
 
-The idea is related in spirit to Vannevar Bush's Memex (1945) — a personal, curated knowledge store with associative trails between documents. Bush's vision was closer to this than to what the web became: private, actively curated, with the connections between documents as valuable as the documents themselves. The part he couldn't solve was who does the maintenance. The LLM handles that.
+이 아이디어는 정신적으로 바네바 부시(Vannevar Bush)의 메멕스(Memex, 1945)와 관련이 있습니다 — 문서 간 연상적 경로(연결 고리)를 가진 개인적이고 큐레이션된 지식 저장소입니다. 부시의 비전은 오늘날의 웹보다 이 패턴에 더 가까웠습니다: 비공개적이고, 적극적으로 관리되며, 문서 간의 연결이 문서 자체만큼 가치 있는 것이었죠. 그가 해결할 수 없었던 부분은 누가 유지관리를 하느냐는 것이었습니다. LLM이 그것을 해결합니다.
 
 
-## Note
+## 참고 사항
 
-This document is intentionally abstract. It describes the idea, not a specific implementation. The exact directory structure, the schema conventions, the page formats, the tooling — all of that will depend on your domain, your preferences, and your LLM of choice. Everything mentioned above is optional and modular — pick what's useful, ignore what isn't. For example: your sources might be text-only, so you don't need image handling at all. Your wiki might be small enough that the index file is all you need, no search engine required. You might not care about slide decks and just want markdown pages. You might want a completely different set of output formats. The right way to use this is to share it with your LLM agent and work together to instantiate a version that fits your needs. The document's only job is to communicate the pattern. Your LLM can figure out the rest.
+이 문서는 의도적으로 추상적입니다. 특정 구현이 아닌 아이디어를 설명합니다. 정확한 디렉토리 구조, 스키마 규칙, 페이지 형식, 도구 — 이 모든 것은 여러분의 분야, 선호도, 그리고 선택한 LLM에 따라 달라집니다. 위에서 언급한 모든 것은 선택 사항이며 모듈식입니다 — 유용한 것을 골라 쓰고, 아닌 것은 무시하세요. 예를 들어: 자료가 텍스트만이라면 이미지 처리가 전혀 필요 없습니다. 위키가 충분히 작다면 인덱스 파일만으로 충분하고 검색 엔진은 필요 없습니다. 슬라이드 덱에 관심이 없고 마크다운 페이지만 원할 수도 있습니다. 완전히 다른 출력 형식을 원할 수도 있습니다. 이 문서를 사용하는 올바른 방법은 여러분의 LLM 에이전트와 공유하고, 함께 협력하여 여러분의 필요에 맞는 버전을 만들어 나가는 것입니다. 이 문서의 유일한 역할은 패턴을 전달하는 것입니다. 나머지는 여러분의 LLM이 알아서 해줄 것입니다.
